@@ -315,11 +315,14 @@ details p,details li{color:var(--muted);font-size:13.5px}
   }
 
   /* ---------- money in integer cents ---------- */
+  var MAX_INPUT = 1e12;
   function cents(s, name, allowBlank) {
     var v = String(s == null ? "" : s).replace(/[\s,$]/g, "");
     if (v === "") { if (allowBlank) return null; throw new Error(name + " is required"); }
     if (!/^[-+]?\d+(\.\d+)?$/.test(v)) throw new Error(name + ": " + s);
-    return Math.round(parseFloat(v) * 100);
+    var n = parseFloat(v);
+    if (!isFinite(n) || Math.abs(n) > MAX_INPUT) throw new Error(name + ": out of range (max 1e12)");
+    return Math.round(n * 100);
   }
   function money(c) {
     if (c == null) return t("none");
@@ -495,6 +498,7 @@ details p,details li{color:var(--muted);font-size:13.5px}
       var qty = Math.max(1, parseInt($("qty").value, 10) || 1);
       var nl = Math.max(1, parseInt($("nloss").value, 10) || 1);
       var cost = cents($("cost").value || "0", t("cost"));
+      if (cost < 0) throw new Error(t("cost") + ": must be >= 0");
       var tick = TICKS[inst.value];
       var sel = $("dtype").value, r = readRules(sel), res = simulate(r, trades);
       var risk = maxRisk(res.buffer, tick, qty, nl, cost);

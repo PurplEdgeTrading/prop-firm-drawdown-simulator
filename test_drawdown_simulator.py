@@ -267,6 +267,36 @@ class TestValidationAndEdges(unittest.TestCase):
         self.assertEqual(AccountRules("50000", "2000", " Intraday ").drawdown_type, INTRADAY)
 
 
+class TestExtremeInputs(unittest.TestCase):
+    def test_negative_cost_rejected(self):
+        for c in ("-0.01", -1, "-4.5"):
+            with self.assertRaises(ValueError):
+                max_safe_risk("1000", "12.50", cost_per_contract=c)
+
+    def test_non_finite_rejected(self):
+        for bad in (float("inf"), float("-inf"), float("nan"), "Infinity", "-Infinity", "NaN", D("Infinity")):
+            with self.assertRaises(ValueError):
+                to_decimal(bad)
+            with self.assertRaises(ValueError):
+                max_safe_risk(bad, "12.50")
+            with self.assertRaises(ValueError):
+                Trade(bad)
+
+    def test_huge_rejected(self):
+        for bad in ("1000000000001", 1e13, 10**13, "-1e13"):
+            with self.assertRaises(ValueError):
+                to_decimal(bad)
+        with self.assertRaises(ValueError):
+            AccountRules("1e13", "2000")
+        with self.assertRaises(ValueError):
+            max_safe_risk("1000", "12.50", cost_per_contract="1e13")
+        with self.assertRaises(ValueError):
+            Trade("1e13")
+
+    def test_boundary_accepted(self):
+        self.assertEqual(to_decimal("1000000000000"), D("1000000000000"))
+
+
 class TestHelpersAndOutput(unittest.TestCase):
     def test_parse_sequence(self):
         seq = parse_sequence("500,-200;300:450:100\n\n-50")

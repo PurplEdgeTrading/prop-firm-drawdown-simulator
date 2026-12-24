@@ -72,6 +72,7 @@ REASON_DAILY_LOSS = "daily_loss"
 
 Number = Union[Decimal, int, str, float]
 ZERO = Decimal("0")
+MAX_INPUT = Decimal("1e12")  # absurdly large inputs are rejected
 
 
 def to_decimal(value: Number, name: str = "value") -> Decimal:
@@ -97,6 +98,8 @@ def to_decimal(value: Number, name: str = "value") -> Decimal:
         raise ValueError(f"{name}: cannot parse {value!r} as a number") from exc
     if not result.is_finite():
         raise ValueError(f"{name}: must be finite, got {value!r}")
+    if abs(result) > MAX_INPUT:
+        raise ValueError(f"{name}: magnitude must be <= 1e12, got {value!r}")
     return result
 
 
