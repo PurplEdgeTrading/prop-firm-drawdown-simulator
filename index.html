@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop-Firm Drawdown &amp; Daily Loss Simulator — Static vs EOD vs Intraday Trailing | PurplEdge</title>
+<meta name="description" content="Free open-source calculator: compare Static, End-of-Day and Intraday Trailing drawdown plus Daily Loss Limit on the same trade sequence. See the floor move, the breach step, the remaining buffer and the max risk per trade in ticks. By PURPLEDGE TECHNOLOGIES LTD.">
+<meta name="author" content="PURPLEDGE TECHNOLOGIES LTD">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0f1b">
+<link rel="canonical" href="https://purpledgetrading.github.io/prop-firm-drawdown-simulator/">
+<link rel="alternate" hreflang="en" href="https://purpledgetrading.github.io/prop-firm-drawdown-simulator/">
+<link rel="alternate" hreflang="he" href="https://purpledgetrading.github.io/prop-firm-drawdown-simulator/?lang=he">
+<link rel="alternate" hreflang="x-default" href="https://purpledgetrading.github.io/prop-firm-drawdown-simulator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prop-Firm Drawdown & Daily Loss Simulator">
+<meta property="og:description" content="Static vs EOD vs Intraday Trailing drawdown + Daily Loss Limit, side by side. Free, open-source, runs in your browser.">
+<meta property="og:url" content="https://purpledgetrading.github.io/prop-firm-drawdown-simulator/">
+<meta property="og:site_name" content="PurplEdge">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f1b'/%3E%3Cpath d='M5 22 L12 14 L18 18 L27 8' stroke='%2338bdf8' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M5 26 H27' stroke='%237c3aed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://purpledge.io/#organization",
+      "name": "PURPLEDGE TECHNOLOGIES LTD",
+      "alternateName": "PurplEdge",
+      "url": "https://purpledge.io",
+      "taxID": "517382255",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "Israeli Company Number (ח.פ.)",
+        "value": "517382255"
+      },
+      "address": { "@type": "PostalAddress", "addressCountry": "IL" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://purpledgetrading.github.io/prop-firm-drawdown-simulator/#app",
+      "name": "Prop-Firm Drawdown & Daily Loss Simulator",
+      "alternateName": "סימולטור דרואדאון ומגבלת הפסד יומית",
+      "description": "Educational calculator comparing Static, End-of-Day and Intraday Trailing drawdown plus Daily Loss Limit across a trade sequence: remaining buffer, breach step, peak equity, floor progression and max risk per trade in ticks and dollars. Educational & analytical math tool only — not investment advice, investment marketing, or portfolio management.",
+      "url": "https://purpledgetrading.github.io/prop-firm-drawdown-simulator/",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Educational calculator",
+      "operatingSystem": "Any (web browser)",
+      "inLanguage": ["en", "he"],
+      "isAccessibleForFree": true,
+      "softwareVersion": "1.0.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@id": "https://purpledge.io/#organization" },
+      "publisher": { "@id": "https://purpledge.io/#organization" },
+      "copyrightHolder": { "@id": "https://purpledge.io/#organization" },
+      "copyrightYear": 2026
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0b0f1b;--panel:#111729;--panel2:#161e35;--line:#232c48;--text:#e6e9f2;--muted:#8d96b3;
+  --purple:#7c3aed;--purple2:#a78bfa;--cyan:#38bdf8;--red:#f43f5e;--amber:#f59e0b;--green:#34d399;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand b{color:var(--purple2)}
+h1{font-size:clamp(22px,3vw,30px);margin:10px 0 4px;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 14px;max-width:820px}
+.disc{border:1px solid #3b2a6b;background:#140f2a;color:#d8ccff;border-radius:var(--r);padding:10px 14px;font-size:13.5px;margin:0 0 18px}
+.disc p{margin:2px 0}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--purple2);font-weight:650}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{font-family:var(--mono);font-size:13px;min-height:120px;resize:vertical;direction:ltr;text-align:left}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--purple);outline-offset:0;border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+button{cursor:pointer;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 12px}
+button:hover{border-color:var(--purple)}
+button.on{background:var(--purple);border-color:var(--purple)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;background:transparent}
+.seg button.on{background:var(--purple)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font:600 18px/1.3 var(--mono);direction:ltr;unicode-bidi:isolate}
+.status{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.status.ok{background:#0d2a24;color:var(--green);border:1px solid #1d5446}
+.status.bad{background:#2e0f1a;color:#fda4af;border:1px solid #6b1d33}
+#chart{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--panel)}
+td{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.cmp td.n{direction:inherit}
+th:first-child,td:first-child{text-align:start}
+tr.breach td{color:#fda4af}
+.scroll{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.cmp td.n{font-family:inherit;text-align:start}
+.mt{margin-top:16px}
+footer{margin-top:26px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+footer p{margin:4px 0}
+.num{direction:ltr;unicode-bidi:isolate}
+details summary{cursor:pointer;color:var(--purple2)}
+details p,details li{color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" style="border:0;background:none"><rect width="32" height="32" rx="7" fill="#161e35"/><path d="M5 22 L12 14 L18 18 L27 8" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M5 26 H27" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Purpl<b>Edge</b> · <span data-i18n="freeTool">Free tool</span></span>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" type="button">English</button>
+      <button id="lang-he" type="button">עברית</button>
+    </div>
+  </header>
+
+  <h1 data-i18n="title">Prop-Firm Drawdown &amp; Daily Loss Simulator</h1>
+  <p class="sub" data-i18n="subtitle">Run one trade sequence through Static, End-of-Day (EOD) and Intraday Trailing drawdown, plus a Daily Loss Limit. Watch the floor move, find the breach step, and size the max risk per trade.</p>
+
+  <div class="disc" role="note">
+    <p lang="en" dir="ltr">Educational &amp; analytical math tool only — not investment advice, investment marketing, or portfolio management.</p>
+    <p lang="he" dir="rtl">כלי חישוב לימודי ואנליטי בלבד — אינו מהווה ייעוץ השקעות, שיווק השקעות או ניהול תיקי השקעות.</p>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="h-rules">
+      <h2 id="h-rules" data-i18n="rules">Account rules</h2>
+      <div class="chips" id="presets">
+        <button type="button" data-preset="50K">50K</button>
+        <button type="button" data-preset="100K">100K</button>
+        <button type="button" data-preset="150K">150K</button>
+      </div>
+      <div class="hint" data-i18n="presetHint">Illustrative presets for common futures evaluations. Always check your own provider's current rules.</div>
+
+      <label for="dtype" data-i18n="dtype">Drawdown type</label>
+      <select id="dtype">
+        <option value="static" data-i18n="tStatic">Static</option>
+        <option value="eod" data-i18n="tEod">End-of-Day (EOD) trailing</option>
+        <option value="intraday" data-i18n="tIntra">Intraday trailing</option>
+      </select>
+
+      <div class="row">
+        <div><label for="start" data-i18n="start">Starting balance ($)</label><input id="start" inputmode="decimal" value="50000"></div>
+        <div><label for="dd" data-i18n="dd">Max drawdown ($)</label><input id="dd" inputmode="decimal" value="2000"></div>
+      </div>
+      <div class="row">
+        <div><label for="dll" data-i18n="dll">Daily loss limit ($)</label><input id="dll" inputmode="decimal" value="1000" placeholder="—"></div>
+        <div><label for="lock" data-i18n="lock">Trail lock at ($)</label><input id="lock" inputmode="decimal" value="50000" placeholder="—"></div>
+      </div>
+      <div class="hint" data-i18n="blankHint">Leave a field empty to disable it. Trail lock = the level where a trailing floor stops rising.</div>
+
+      <label for="seq" data-i18n="seq">Trade sequence</label>
+      <textarea id="seq" spellcheck="false">600, -250
+400:900:0, -700
+1200:1600:300, -500
+350, -900:0:200
+-600</textarea>
+      <div class="hint" data-i18n="seqHint">One line per session (day). Comma between trades. Each trade: pnl or pnl:mfe:mae (best and worst open P&amp;L, as positive amounts).</div>
+      <div class="chips mt">
+        <button type="button" id="ex1" data-i18n="ex1">Example: trailing trap</button>
+        <button type="button" id="ex2" data-i18n="ex2">Example: daily limit</button>
+      </div>
+
+      <h2 style="margin-top:22px" data-i18n="riskH">Max risk per trade</h2>
+      <div class="row">
+        <div><label for="inst" data-i18n="inst">Instrument</label>
+          <select id="inst"></select></div>
+        <div><label for="qty" data-i18n="qty">Contracts</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+      </div>
+      <div class="row">
+        <div><label for="nloss" data-i18n="nloss">Full losses to survive</label><input id="nloss" type="number" min="1" step="1" value="3"></div>
+        <div><label for="cost" data-i18n="cost">Costs / contract ($)</label><input id="cost" inputmode="decimal" value="0"></div>
+      </div>
+    </section>
+
+    <section aria-live="polite">
+      <div class="card">
+        <div id="status" class="status ok"></div>
+        <div class="kpis">
+          <div class="kpi"><div class="k" data-i18n="kBal">Final balance</div><div class="v" id="kBal"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kPeak">Peak equity</div><div class="v" id="kPeak"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kFloor">Current floor</div><div class="v" id="kFloor"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kBuf">Remaining buffer</div><div class="v" id="kBuf"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kDdBuf">Buffer to floor</div><div class="v" id="kDdBuf"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kMdd">Max drop from peak</div><div class="v" id="kMdd"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kTicks">Max stop (ticks)</div><div class="v" id="kTicks"></div></div>
+          <div class="kpi"><div class="k" data-i18n="kRisk">Max risk / trade</div><div class="v" id="kRisk"></div></div>
+        </div>
+        <svg id="chart" viewBox="0 0 820 330" role="img" aria-labelledby="chartTitle"><title id="chartTitle">Equity vs drawdown floor</title></svg>
+        <div class="legend">
+          <span><i style="background:var(--cyan)"></i><span data-i18n="lgEq">Equity (closed balance)</span></span>
+          <span><i style="background:var(--purple2)"></i><span data-i18n="lgFloor">Drawdown floor</span></span>
+          <span><i style="background:var(--amber)"></i><span data-i18n="lgDll">Daily loss floor</span></span>
+          <span><i style="background:var(--red);height:8px;width:8px;border-radius:50%"></i><span data-i18n="lgBreach">Breach</span></span>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h2 data-i18n="cmpH">Same trades, three drawdown models</h2>
+        <table class="cmp">
+          <thead><tr><th data-i18n="cModel">Model</th><th data-i18n="cResult">Result</th><th data-i18n="cFloor">Final floor</th><th data-i18n="cBuf">Remaining buffer</th><th data-i18n="cTicks">Max stop (ticks)</th></tr></thead>
+          <tbody id="cmp"></tbody>
+        </table>
+      </div>
+
+      <div class="card mt">
+        <h2 data-i18n="stepsH">Step by step</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>#</th><th data-i18n="sDay">Day</th><th data-i18n="sPnl">P&amp;L</th><th data-i18n="sBal">Balance</th><th data-i18n="sPeak">Peak</th><th data-i18n="sFloor">Floor</th><th data-i18n="sDll">Daily floor</th><th data-i18n="sBuf">Buffer</th></tr></thead>
+            <tbody id="steps"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <details>
+          <summary data-i18n="howH">How the math works</summary>
+          <ul>
+            <li data-i18n="how1">Static: the floor is fixed at starting balance − max drawdown.</li>
+            <li data-i18n="how2">EOD trailing: at each session close the floor moves up to (highest closing balance − max drawdown). It never moves down.</li>
+            <li data-i18n="how3">Intraday trailing: the floor follows the highest equity at any moment, including open-trade highs (mfe). It can rise mid-trade.</li>
+            <li data-i18n="how4">Daily loss limit: a breach when equity falls to (session start balance − limit). It resets every session.</li>
+            <li data-i18n="how5">Touching a limit counts as a breach. Within a trade the order is conservative: high first, then low, then close.</li>
+            <li data-i18n="how6">Max stop = the largest whole number of ticks whose loss stays strictly above the floor after N full losses.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p lang="en" dir="ltr">Educational &amp; analytical math tool only — not investment advice, investment marketing, or portfolio management.</p>
+    <p lang="he" dir="rtl">כלי חישוב לימודי ואנליטי בלבד — אינו מהווה ייעוץ השקעות, שיווק השקעות או ניהול תיקי השקעות.</p>
+    <p><span data-i18n="madeBy">Open-source (MIT) by</span> <a href="https://purpledge.io" rel="noopener">PURPLEDGE TECHNOLOGIES LTD</a> · <span data-i18n="coNum">Company No.</span> (ח.פ.) <span class="num">517382255</span> · © 2026</p>
+    <p data-i18n="privacy">Runs entirely in your browser. No data is sent anywhere, no cookies, no trackers.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- i18n ---------- */
+  var HE = {
+    freeTool: "כלי חינמי",
+    title: "סימולטור דרואדאון ומגבלת הפסד יומית לחשבונות הערכה",
+    subtitle: "הריצו רצף עסקאות אחד דרך דרואדאון סטטי, נגרר סוף-יום (EOD) ונגרר תוך-יומי, יחד עם מגבלת הפסד יומית. ראו איך הרצפה זזה, באיזה צעד מתרחשת חריגה, ומה הסיכון המקסימלי לעסקה.",
+    rules: "חוקי החשבון",
+    presetHint: "פריסטים להמחשה של הערכות חוזים עתידיים נפוצות. בדקו תמיד את החוקים העדכניים אצל הספק שלכם.",
+    dtype: "סוג דרואדאון", tStatic: "סטטי", tEod: "נגרר סוף-יום (EOD)", tIntra: "נגרר תוך-יומי",
+    start: "יתרת פתיחה ($)", dd: "דרואדאון מקסימלי ($)", dll: "מגבלת הפסד יומית ($)", lock: "נעילת גרירה ב- ($)",
+    blankHint: "השאירו שדה ריק כדי לבטל אותו. נעילת גרירה = הרמה שבה רצפה נגררת מפסיקה לעלות.",
+    seq: "רצף עסקאות",
+    seqHint: "שורה לכל סשן (יום). פסיק בין עסקאות. כל עסקה: pnl או pnl:mfe:mae (רווח/הפסד פתוח מרבי, כסכומים חיוביים).",
+    ex1: "דוגמה: מלכודת הגרירה", ex2: "דוגמה: מגבלה יומית",
+    riskH: "סיכון מקסימלי לעסקה", inst: "מכשיר", qty: "חוזים", nloss: "הפסדים מלאים לשרוד", cost: "עלויות לחוזה ($)",
+    kBal: "יתרה סופית", kPeak: "שיא הון", kFloor: "רצפה נוכחית", kBuf: "מרווח שנותר", kDdBuf: "מרווח עד הרצפה",
+    kMdd: "ירידה מרבית מהשיא", kTicks: "סטופ מרבי (טיקים)", kRisk: "סיכון מרבי לעסקה",
+    lgEq: "הון (יתרה סגורה)", lgFloor: "רצפת דרואדאון", lgDll: "רצפת הפסד יומית", lgBreach: "חריגה",
+    cmpH: "אותן עסקאות, שלושה מודלים", cModel: "מודל", cResult: "תוצאה", cFloor: "רצפה סופית", cBuf: "מרווח שנותר", cTicks: "סטופ מרבי (טיקים)",
+    stepsH: "צעד אחר צעד", sDay: "יום", sPnl: "רווח/הפסד", sBal: "יתרה", sPeak: "שיא", sFloor: "רצפה", sDll: "רצפה יומית", sBuf: "מרווח",
+    howH: "איך החישוב עובד",
+    how1: "סטטי: הרצפה קבועה על יתרת הפתיחה פחות הדרואדאון המקסימלי.",
+    how2: "נגרר סוף-יום: בכל סגירת סשן הרצפה עולה ל(יתרת הסגירה הגבוהה ביותר פחות הדרואדאון). היא לעולם לא יורדת.",
+    how3: "נגרר תוך-יומי: הרצפה עוקבת אחר ההון הגבוה ביותר בכל רגע, כולל שיאים פתוחים בעסקה (mfe). היא יכולה לעלות באמצע עסקה.",
+    how4: "מגבלת הפסד יומית: חריגה כשההון יורד ל(יתרת תחילת הסשן פחות המגבלה). מתאפסת בכל סשן.",
+    how5: "נגיעה במגבלה נחשבת חריגה. בתוך עסקה הסדר שמרני: קודם השיא, אחר כך השפל, ואז הסגירה.",
+    how6: "סטופ מרבי = המספר השלם הגדול ביותר של טיקים שההפסד שלו נשאר מעל הרצפה גם אחרי N הפסדים מלאים.",
+    madeBy: "קוד פתוח (MIT) מאת", coNum: "מספר חברה",
+    privacy: "רץ כולו בדפדפן שלכם. שום מידע לא נשלח לשום מקום, ללא עוגיות וללא מעקב.",
+    okMsg: "לא הייתה חריגה. המרווח שנותר לסשן הבא:", badMsg: "חריגה בצעד {s} (יום {d}) — {r}",
+    rDd: "נגיעה ברצפת הדרואדאון", rDll: "נגיעה במגבלת ההפסד היומית", passed: "ללא חריגה", breachAt: "חריגה בצעד",
+    errMsg: "שגיאת קלט: ", none: "—", eqTitle: "הון מול רצפת דרואדאון"
+  };
+  var EN = {
+    okMsg: "No breach. Remaining buffer for the next session:", badMsg: "Breach at step {s} (day {d}) — {r}",
+    rDd: "drawdown floor touched", rDll: "daily loss limit touched", passed: "No breach", breachAt: "Breach at step",
+    errMsg: "Input error: ", none: "—", eqTitle: "Equity vs drawdown floor"
+  };
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < nodes.length; i++) EN[nodes[i].getAttribute("data-i18n")] = nodes[i].textContent;
+  var lang = "en";
+  function t(k) { return (lang === "he" ? HE : EN)[k] || EN[k] || k; }
+  function setLang(l) {
+    lang = l === "he" ? "he" : "en";
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+    document.getElementById("lang-en").className = lang === "en" ? "on" : "";
+    document.getElementById("lang-he").className = lang === "he" ? "on" : "";
+    try { localStorage.setItem("pe_dd_lang", lang); } catch (e) {}
+    run();
+  }
+
+  /* ---------- money in integer cents ---------- */
+  function cents(s, name, allowBlank) {
+    var v = String(s == null ? "" : s).replace(/[\s,$]/g, "");
+    if (v === "") { if (allowBlank) return null; throw new Error(name + " is required"); }
+    if (!/^[-+]?\d+(\.\d+)?$/.test(v)) throw new Error(name + ": " + s);
+    return Math.round(parseFloat(v) * 100);
+  }
+  function money(c) {
+    if (c == null) return t("none");
+    var neg = c < 0, a = Math.abs(c);
+    var s = (a / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? "-$" : "$") + s;
+  }
+
+  /* ---------- engine (mirrors drawdown_simulator.py) ---------- */
+  function floorFor(r, peak) {
+    var init = r.start - r.dd;
+    if (r.type === "static") return init;
+    var f = peak - r.dd;
+    if (r.lock != null && f > r.lock) f = r.lock;
+    return Math.max(f, init);
+  }
+  function simulate(r, trades) {
+    var bal = r.start, peak = r.start, hwm = r.start, floor = floorFor(r, peak);
+    var dayStart = bal, cur = null, mdd = 0, steps = [], res = { breached: false };
+    for (var i = 0; i < trades.length; i++) {
+      var tr = trades[i];
+      if (cur === null) cur = tr.day;
+      else if (tr.day > cur) {
+        if (r.type === "eod" && bal > peak) { peak = bal; floor = floorFor(r, peak); }
+        dayStart = bal; cur = tr.day;
+      }
+      var open = bal, dfloor = r.dll != null ? dayStart - r.dll : null, reason = null;
+      var high = Math.max(tr.mfe, tr.pnl, 0), low = Math.max(tr.mae, -tr.pnl, 0);
+      if (r.type === "intraday") {
+        if (open + high > peak) { peak = open + high; floor = floorFor(r, peak); }
+        hwm = Math.max(hwm, open + high);
+      } else hwm = Math.max(hwm, open);
+      var lowEq = open - low;
+      if (low > 0) {
+        mdd = Math.max(mdd, hwm - lowEq);
+        if (lowEq <= floor) reason = "dd"; else if (dfloor != null && lowEq <= dfloor) reason = "dll";
+      }
+      if (reason) bal = lowEq;
+      else {
+        bal = open + tr.pnl;
+        if (bal <= floor) reason = "dd"; else if (dfloor != null && bal <= dfloor) reason = "dll";
+        if (!reason && r.type === "intraday" && bal > peak) { peak = bal; floor = floorFor(r, peak); }
+        hwm = Math.max(hwm, bal); mdd = Math.max(mdd, hwm - bal);
+      }
+      var ddb = Math.max(bal - floor, 0), db = dfloor != null ? Math.max(bal - dfloor, 0) : null;
+      var buf = db == null ? ddb : Math.min(ddb, db);
+      if (reason) buf = 0;
+      steps.push({ step: i + 1, day: tr.day, pnl: tr.pnl, bal: bal, low: lowEq, peak: peak, floor: floor, dfloor: dfloor, buf: buf, reason: reason });
+      if (reason) { res.breached = true; res.step = i + 1; res.day = tr.day; res.reason = reason; break; }
+    }
+    if (!res.breached && trades.length && r.type === "eod" && bal > peak) { peak = bal; floor = floorFor(r, peak); }
+    res.steps = steps; res.balance = bal; res.peak = hwm; res.floor = floor; res.mdd = mdd;
+    res.ddBuf = Math.max(bal - floor, 0);
+    res.buffer = res.breached ? 0 : (r.dll == null ? res.ddBuf : Math.min(res.ddBuf, r.dll));
+    return res;
+  }
+  function maxRisk(buffer, tickCents, qty, n, costCents) {
+    if (buffer <= 0) return { ticks: 0, dollars: 0 };
+    var perContract = buffer / n / qty - costCents;           // cents, may be fractional
+    if (perContract <= 0) return { ticks: 0, dollars: 0 };
+    var ticks = Math.max(Math.ceil(perContract / tickCents - 1e-9) - 1, 0);
+    return { ticks: ticks, dollars: ticks * tickCents * qty };
+  }
+  function parseSeq(text) {
+    var out = [], day = 0, sessions = text.replace(/\r/g, "").split(/[\n;]/);
+    for (var s = 0; s < sessions.length; s++) {
+      var toks = sessions[s].split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!toks.length) continue;
+      day++;
+      for (var k = 0; k < toks.length; k++) {
+        var p = toks[k].split(":");
+        if (p.length > 3) throw new Error(toks[k]);
+        var mfe = cents(p[1] || "0", "mfe"), mae = cents(p[2] || "0", "mae");
+        if (mfe < 0 || mae < 0) throw new Error("mfe/mae must be >= 0: " + toks[k]);
+        out.push({ day: day, pnl: cents(p[0], "pnl"), mfe: mfe, mae: mae });
+      }
+    }
+    return out;
+  }
+
+  /* ---------- presets & instruments ---------- */
+  var PRESETS = {
+    "50K":  { start: "50000",  dd: "2000", dll: "1000", lock: "50000" },
+    "100K": { start: "100000", dd: "3000", dll: "2000", lock: "100000" },
+    "150K": { start: "150000", dd: "4500", dll: "3000", lock: "150000" }
+  };
+  var TICKS = { ES: 1250, MES: 125, NQ: 500, MNQ: 50, YM: 500, MYM: 50, RTY: 500, M2K: 50, CL: 1000, MCL: 100, GC: 1000, MGC: 100 };
+  var EX1 = "900:1800:0\n-600, 300:1200:200\n-1300";
+  var EX2 = "400, -700, -350\n500\n-900:0:150, 200";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var inst = $("inst");
+  Object.keys(TICKS).forEach(function (k) {
+    var o = document.createElement("option"); o.value = k; o.textContent = k + " ($" + (TICKS[k] / 100).toFixed(2) + "/tick)";
+    if (k === "MNQ") o.selected = true; inst.appendChild(o);
+  });
+
+  /* ---------- chart ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function draw(r, res) {
+    var svg = $("chart"), W = 820, H = 330, L = 78, R = 16, T = 18, B = 34;
+    while (svg.lastChild) svg.removeChild(svg.lastChild);
+    svg.appendChild(el("title", { id: "chartTitle" }, t("eqTitle")));
+    var eq = [r.start], fl = [floorFor(r, r.start)], dl = [r.dll != null ? r.start - r.dll : null], lows = [r.start];
+    res.steps.forEach(function (s) { eq.push(s.bal); fl.push(s.floor); dl.push(s.dfloor); lows.push(s.low); });
+    var vals = eq.concat(fl, lows, dl.filter(function (x) { return x != null; }), [res.peak]);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = Math.max((hi - lo) * 0.08, 5000);
+    lo -= pad; hi += pad;
+    var n = Math.max(eq.length - 1, 1);
+    var X = function (i) { return L + (W - L - R) * i / n; };
+    var Y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); };
+    for (var g = 0; g <= 4; g++) {
+      var v = lo + (hi - lo) * g / 4, y = Y(v);
+      svg.appendChild(el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#232c48", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: L - 8, y: y + 4, fill: "#8d96b3", "font-size": 11, "text-anchor": "end", "font-family": "monospace" }, money(Math.round(v / 100) * 100).replace(".00", "")));
+    }
+    for (var xi = 0; xi <= n; xi += Math.max(1, Math.ceil(n / 12))) {
+      svg.appendChild(el("text", { x: X(xi), y: H - 12, fill: "#8d96b3", "font-size": 11, "text-anchor": "middle" }, String(xi)));
+    }
+    function stepPath(arr) {
+      var d = "", started = false;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i] == null) { started = false; continue; }
+        if (!started) { d += "M" + X(i) + " " + Y(arr[i]); started = true; }
+        else d += "H" + X(i) + "V" + Y(arr[i]);
+      }
+      return d;
+    }
+    if (dl.some(function (x) { return x != null; }))
+      svg.appendChild(el("path", { d: stepPath(dl), fill: "none", stroke: "#f59e0b", "stroke-width": 1.6, "stroke-dasharray": "5 4", opacity: 0.85 }));
+    var fp = stepPath(fl);
+    svg.appendChild(el("path", { d: fp + "V" + (H - B) + "H" + X(0) + "Z", fill: "#7c3aed", opacity: 0.12 }));
+    svg.appendChild(el("path", { d: fp, fill: "none", stroke: "#a78bfa", "stroke-width": 2.2 }));
+    var ep = "";
+    for (var j = 0; j < eq.length; j++) ep += (j ? "L" : "M") + X(j) + " " + Y(eq[j]);
+    svg.appendChild(el("path", { d: ep, fill: "none", stroke: "#38bdf8", "stroke-width": 2.6, "stroke-linejoin": "round" }));
+    for (var k = 0; k < eq.length; k++) {
+      var c = el("circle", { cx: X(k), cy: Y(eq[k]), r: 3, fill: "#38bdf8" });
+      c.appendChild(el("title", {}, "#" + k + " " + money(eq[k]) + " / floor " + money(fl[k])));
+      svg.appendChild(c);
+    }
+    if (res.breached) {
+      var bx = X(res.step), by = Y(res.balance);
+      svg.appendChild(el("circle", { cx: bx, cy: by, r: 8, fill: "none", stroke: "#f43f5e", "stroke-width": 2.5 }));
+      svg.appendChild(el("circle", { cx: bx, cy: by, r: 3.5, fill: "#f43f5e" }));
+    }
+  }
+
+  /* ---------- UI ---------- */
+  function readRules(type) {
+    var r = {
+      type: type, start: cents($("start").value, t("start")), dd: cents($("dd").value, t("dd")),
+      dll: cents($("dll").value, t("dll"), true), lock: cents($("lock").value, t("lock"), true)
+    };
+    if (r.start <= 0 || r.dd <= 0 || r.dd >= r.start) throw new Error(t("dd"));
+    if (r.dll != null && r.dll <= 0) throw new Error(t("dll"));
+    if (r.lock != null && r.lock < r.start - r.dd) throw new Error(t("lock"));
+    return r;
+  }
+  function reasonText(x) { return x === "dd" ? t("rDd") : t("rDll"); }
+  function td(text, cls) { var c = document.createElement("td"); c.textContent = text; if (cls) c.className = cls; return c; }
+
+  function run() {
+    var status = $("status");
+    try {
+      var trades = parseSeq($("seq").value);
+      var qty = Math.max(1, parseInt($("qty").value, 10) || 1);
+      var nl = Math.max(1, parseInt($("nloss").value, 10) || 1);
+      var cost = cents($("cost").value || "0", t("cost"));
+      var tick = TICKS[inst.value];
+      var sel = $("dtype").value, r = readRules(sel), res = simulate(r, trades);
+      var risk = maxRisk(res.buffer, tick, qty, nl, cost);
+
+      if (res.breached) {
+        status.className = "status bad";
+        status.textContent = t("badMsg").replace("{s}", res.step).replace("{d}", res.day).replace("{r}", reasonText(res.reason));
+      } else {
+        status.className = "status ok";
+        status.textContent = t("okMsg") + " " + money(res.buffer);
+      }
+      $("kBal").textContent = money(res.balance);
+      $("kPeak").textContent = money(res.peak);
+      $("kFloor").textContent = money(res.floor);
+      $("kBuf").textContent = money(res.buffer);
+      $("kDdBuf").textContent = money(res.ddBuf);
+      $("kMdd").textContent = money(res.mdd);
+      $("kTicks").textContent = String(risk.ticks);
+      $("kRisk").textContent = money(risk.dollars);
+      draw(r, res);
+
+      var tb = $("steps"); tb.textContent = "";
+      res.steps.forEach(function (s) {
+        var tr = document.createElement("tr"); if (s.reason) tr.className = "breach";
+        [String(s.step), String(s.day), money(s.pnl), money(s.bal), money(s.peak), money(s.floor), money(s.dfloor), money(s.buf)]
+          .forEach(function (v) { tr.appendChild(td(v)); });
+        tb.appendChild(tr);
+      });
+
+      var cb = $("cmp"); cb.textContent = "";
+      [["static", "tStatic"], ["eod", "tEod"], ["intraday", "tIntra"]].forEach(function (m) {
+        var rr = simulate(readRules(m[0]), trades), rk = maxRisk(rr.buffer, tick, qty, nl, cost);
+        var tr = document.createElement("tr"); if (rr.breached) tr.className = "breach";
+        tr.appendChild(td(t(m[1]), "n"));
+        tr.appendChild(td(rr.breached ? t("breachAt") + " " + rr.step : t("passed"), "n"));
+        tr.appendChild(td(money(rr.floor))); tr.appendChild(td(money(rr.buffer))); tr.appendChild(td(String(rk.ticks)));
+        cb.appendChild(tr);
+      });
+    } catch (e) {
+      status.className = "status bad";
+      status.textContent = t("errMsg") + e.message;
+    }
+  }
+
+  ["start", "dd", "dll", "lock", "seq", "qty", "nloss", "cost"].forEach(function (id) { $(id).addEventListener("input", run); });
+  ["dtype", "inst"].forEach(function (id) { $(id).addEventListener("change", run); });
+  var pbtn = document.querySelectorAll("[data-preset]");
+  for (var b = 0; b < pbtn.length; b++) pbtn[b].addEventListener("click", function () {
+    var p = PRESETS[this.getAttribute("data-preset")];
+    $("start").value = p.start; $("dd").value = p.dd; $("dll").value = p.dll; $("lock").value = p.lock;
+    for (var q = 0; q < pbtn.length; q++) pbtn[q].className = pbtn[q] === this ? "on" : "";
+    run();
+  });
+  $("ex1").addEventListener("click", function () { $("seq").value = EX1; $("dtype").value = "intraday"; run(); });
+  $("ex2").addEventListener("click", function () { $("seq").value = EX2; $("dtype").value = "eod"; run(); });
+  $("lang-en").addEventListener("click", function () { setLang("en"); });
+  $("lang-he").addEventListener("click", function () { setLang("he"); });
+
+  pbtn[0].className = "on";
+  var initial = "en";
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    initial = q || localStorage.getItem("pe_dd_lang") || ((navigator.language || "").toLowerCase().indexOf("he") === 0 ? "he" : "en");
+  } catch (e) {}
+  $("dtype").value = "eod";
+  setLang(initial);
+
+  /* expose the engine for testing in the console */
+  window.PurplEdgeDrawdown = { simulate: simulate, maxRisk: maxRisk, parseSeq: parseSeq, floorFor: floorFor };
+})();
+</script>
+</body>
+</html>
